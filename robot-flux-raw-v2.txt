@@ -1,0 +1,15 @@
+# Robot image v2 (rework R2) — provenance
+
+- File: robot-flux-raw-v2.png (raw AI generation, 1024x1024 RGB PNG, 1.331.282 byte)
+  SHA256: 337374ba64cc0338772c7f2aaada4b041178b238a7b2dc447109a5402555f820
+- Prompt: "tiny cute robot with big glowing amber eyes and a warm smile, wrapped in a small knitted mustard scarf, holding a steaming cup of coffee with both hands, large clearly-defined heart-shaped steam rising from the cup, sitting cross-legged on a small stack of books, warm terracotta-amber gradient background with strong contrast against the robot's light body, thick clean outlines, simple bold silhouette readable at small size, warm morning light, cozy indie-game illustration, clean tidy edges, no text"
+- Tool: FLUX flux3_image, 1k, square, request_id 3deececa-bea3-4f13-a327-f3ff7dda2c50
+  (1 free generation used, 18 remaining; credits 0 paid). Submitted 2026-12-01 ~15:52 WIB,
+  ready on first get_result poll. First generate_image call was interrupted by a service
+  restart before submit (credits stayed 19, no generation spent); retry submitted cleanly.
+- Visual verdict (builder, 1 Des 2026 ~15:55 WIB): all 3 R1 weaknesses fixed —
+  (1) background now warm terracotta-amber gradient, strong contrast vs light robot body;
+  (2) robot large in frame, thick dark outlines, silhouette readable at 128x128;
+  (3) heart steam large, glowing, clearly heart-shaped. Robot + coffee readable at a glance,
+  warm character, no text/watermark. No variant needed.
+- The image is an AI-generated original — NOT a real photo from the internet.
