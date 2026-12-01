@@ -1,0 +1,21 @@
+# Robot image — provenance
+
+- File: robot-flux-raw.png (raw AI generation, 1024x1024 RGB PNG, 1.354.607 byte)
+  SHA256: b60e33856a545fc8979b7ba84cec679b19fdf48196d74356eba459a52b1f3b53
+- Final entry asset: robot.png (1024x1024 PNG, 505.636 byte)
+  SHA256: 4308043c07143c166a2fd2dc08a1731ee880f9deb9a0daf73d90610c7bb46c77
+- Prompt: "Tiny cute robot with big glowing amber eyes and a warm smile, wrapped in a small knitted mustard scarf, holding a steaming cup of coffee with both hands, heart-shaped steam rising from the cup, sitting cross-legged on a small stack of books, warm morning light, soft cream background, cozy indie-game illustration, clean tidy edges, single centred subject, no text, no letters, no watermark"
+- Tool: FLUX flux3_image, 1k, square, request_id affca9d2-0ed2-4e9c-b510-8b7c2c96cbfb
+  (1 free generation used, 19 remaining; credits 0 paid). FLUX generate_image
+  worked via CLI this time (submitted pending, then get_result ready) — no
+  media-pipeline fallback needed. The image is an AI-generated original —
+  NOT a real photo from the internet.
+- Post-processing: already 1024x1024, no resize; pngquant 3.0.3 + zopflipng
+  1.0.3 (1.354.607 -> 505.636 byte, -62,7%). Target ideal ≤400 KB tidak
+  tercapai (505.636 byte) tapi jauh di bawah gate 1 MiB; tie-break ukuran
+  file tetap lebih kecil dari raw.
+- Visual verdict (builder, 1 Des 2026 ~10:25 WIB): robot mungil jelas subjek
+  utama, mata amber besar + senyum hangat, syal rajut mustard, kedua tangan
+  memegang cangkir, uap berbentuk hati, duduk bersila di tumpukan buku,
+  latar krem, cahaya pagi hangat, tepi rapi, tanpa teks/watermark. Semua 5
+  kriteria juri terpenuhi. Varian tidak diperlukan — gambar pertama dipakai.
