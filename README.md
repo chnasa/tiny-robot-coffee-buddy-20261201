@@ -6,7 +6,7 @@
 
 A tiny robot buddy in a knitted mustard scarf holding a steaming cup of coffee with both hands, heart-shaped steam rising, sitting cross-legged on a stack of books in warm morning light.
 
-The picture is an AI-generated original (FLUX flux3_image — see `robot-flux-raw.txt` for the prompt and provenance). No real photo, no text in the image.
+The picture is an AI-generated original (FLUX flux3_image — see `robot-flux-raw-v2.txt` for the prompt and provenance). No real photo, no text in the image.
 
 ## Run it
 
@@ -16,17 +16,16 @@ node main.ts   # writes /output/entry.png
 
 `main.ts` (Node stdlib only) copies the bundled `robot.png` to
 `/output/entry.png` and verifies it first: valid PNG with IEND chunk,
-1024×1024 square, 505,636 bytes (under the 1 MiB gate). Exit 0 on success.
+1024×1024 square, 173,124 bytes (under the 1 MiB gate). Exit 0 on success.
 
 ## Pipeline + gates
 
 Image pipeline (FLUX → squeeze, no text in the image):
 
-- FLUX `flux3_image` raw render: 1024×1024, **1,354,607 bytes**
-  (`robot-flux-raw.png`, kept outside this repo)
-- `pngquant` 3.0.3: 1,354,607 → **545,136 bytes**
-- `zopflipng` 1.0.3: 545,136 → **505,636 bytes** (final `robot.png`,
-  1024×1024, SHA256 `4308043c07143c166a2fd2dc08a1731ee880f9deb9a0daf73d90610c7bb46c77`)
+- FLUX `flux3_image` raw render: 1024×1024, **1,331,282 bytes**
+  (`robot-flux-raw-v2.png`, kept outside this repo)
+- `pngquant` 3.0.3 (q55–75) + `zopflipng` 1.0.3: 1,331,282 → **173,124 bytes**
+  (final `robot.png`, 1024×1024, SHA256 `05a7355e05f8bd8d7fce4da3d26736430d5e1e6732a4ffc3ed65114fb2bcae28`)
 
 Gates checked by `main.ts` before anything is written to `/output/entry.png`:
 
@@ -35,7 +34,7 @@ Gates checked by `main.ts` before anything is written to `/output/entry.png`:
 3. CRC32 of the IHDR chunk (IEEE, over chunk type + 13 data bytes,
    compared with the stored CRC at bytes 29–32) — rejects a corrupted header
 4. Square 1024×1024 (width == height, each ≤ 1024)
-5. File size ≤ 1 MiB (1,048,576 bytes; actual 505,636 bytes)
+5. File size ≤ 1 MiB (1,048,576 bytes; actual 173,124 bytes)
 
 Any gate failure exits 1 with a clear message and writes nothing.
 
@@ -46,7 +45,7 @@ node test-entry.mjs   # runs main.ts twice grader-style, checks byte-identical o
 ```
 
 Both runs exit 0 and produce byte-identical `entry.png`
-(SHA256 `4308043c07143c166a2fd2dc08a1731ee880f9deb9a0daf73d90610c7bb46c77`).
+(SHA256 `05a7355e05f8bd8d7fce4da3d26736430d5e1e6732a4ffc3ed65114fb2bcae28`).
 
 ---
 
