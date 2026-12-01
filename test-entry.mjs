@@ -7,6 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const repoDir = path.resolve(process.argv[2] || ".");
@@ -54,6 +55,39 @@ function runOnce(label) {
   return sha256(OUT);
 }
 
+// Negative test: copy main.ts + a corrupted robot.png into a temp dir, run
+// node main.ts there, and require a non-zero exit. `expectCrc` additionally
+// requires stderr to mention CRC (the IHDR CRC32 gate must be the one that
+// fires). Returns nothing; exits 1 with a clear label on failure.
+function runNegative(label, corrupt, expectCrc) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tiny-robot-neg-"));
+  try {
+    fs.copyFileSync(mainTs, path.join(tmp, "main.ts"));
+    const orig = fs.readFileSync(path.join(repoDir, "robot.png"));
+    fs.writeFileSync(path.join(tmp, "robot.png"), corrupt(orig));
+    const r = spawnSync("node", [path.join(tmp, "main.ts")], {
+      cwd: tmp,
+      encoding: "utf8",
+      timeout: 60000,
+    });
+    console.log(`--- negative: ${label} ---`);
+    console.log(`exit: ${r.status}`);
+    if (r.stdout) console.log(`stdout: ${r.stdout.trim()}`);
+    if (r.stderr) console.log(`stderr: ${r.stderr.trim()}`);
+    if (r.status === 0) {
+      console.log(`RESULT: negative "${label}" FAILED (exit 0, corrupt input accepted)`);
+      process.exit(1);
+    }
+    if (expectCrc && !(r.stderr || "").includes("CRC")) {
+      console.log(`RESULT: negative "${label}" FAILED (exit non-zero but stderr does not mention CRC)`);
+      process.exit(1);
+    }
+    console.log(`RESULT: negative "${label}" PASS (rejected, exit ${r.status})`);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 // Grader run 1: /output empty.
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -63,6 +97,26 @@ const hash1 = runOnce("run 1 (empty /output)");
 fs.writeFileSync(OUT, Buffer.from("stale garbage from a previous run"));
 const hash2 = runOnce("run 2 (stale /output/entry.png)");
 
+// Negative test (a): truncated robot.png (first half of the bytes) — the
+// IEND gate must reject it.
+runNegative(
+  "truncated robot.png (half the bytes)",
+  (orig) => orig.subarray(0, Math.floor(orig.length / 2)),
+  false
+);
+
+// Negative test (b): one IHDR byte scrambled (bit-depth byte, offset 24) —
+// the IHDR CRC32 gate must reject it and say so.
+runNegative(
+  "scrambled IHDR byte (bit-depth offset 24)",
+  (orig) => {
+    const copy = Buffer.from(orig);
+    copy[24] = copy[24] ^ 0xff;
+    return copy;
+  },
+  true
+);
+
 console.log("--- verdict ---");
 console.log(`run 1 sha256: ${hash1}`);
 console.log(`run 2 sha256: ${hash2}`);
@@ -70,4 +124,4 @@ if (hash1 !== hash2) {
   console.log("RESULT: FAIL — entry.png differs between runs (not deterministic)");
   process.exit(1);
 }
-console.log("RESULT: PASS — exit 0 both runs, gates pass, byte-identical entry.png");
+console.log("RESULT: PASS — exit 0 both runs, gates pass, byte-identical entry.png, both negative tests rejected");

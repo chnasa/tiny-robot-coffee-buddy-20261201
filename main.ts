@@ -42,6 +42,49 @@ if (!data.subarray(data.length - 12).equals(IEND)) {
 }
 console.log("source robot.png OK (" + data.length + " bytes)");
 
+// Gate 1c: CRC-32 of the IHDR chunk (IEEE 802.3, table-based, Node stdlib
+// only). The CRC covers the chunk type "IHDR" (bytes 12-15) plus its 13
+// data bytes (bytes 16-28); the stored CRC is bytes 29-32, big-endian.
+// Checked BEFORE reading the dimensions, so a corrupted header can never
+// pass as a valid square picture.
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+if (data.subarray(12, 16).toString("ascii") !== "IHDR") {
+  fail("robot.png is not a valid PNG: first chunk is not IHDR");
+}
+const ihdrCrcActual = crc32(data.subarray(12, 29));
+const ihdrCrcStored = data.readUInt32BE(29);
+if (ihdrCrcActual !== ihdrCrcStored) {
+  fail(
+    "IHDR CRC32 mismatch: stored 0x" +
+      ihdrCrcStored.toString(16).padStart(8, "0") +
+      ", computed 0x" +
+      ihdrCrcActual.toString(16).padStart(8, "0") +
+      " — robot.png header is corrupted"
+  );
+}
+console.log(
+  "IHDR CRC32 OK (0x" + ihdrCrcStored.toString(16).padStart(8, "0") + ")"
+);
+
 // Gate 2: dimensions from the IHDR chunk (bytes 16-23, big-endian).
 // The bounty wants one square picture, so width must equal height.
 const width = data.readUInt32BE(16);
